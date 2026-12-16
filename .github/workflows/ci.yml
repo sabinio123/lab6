@@ -51,10 +51,8 @@ jobs:
         run: |
           docker run --rm ghcr.io/sabinio123/lab05-train:latest python -c "import pandas, sklearn, joblib; print('Docker image OK')"
 
-          - name: Intentional failure test
-        run: |
-          echo "Testing Fail Fast"
-          exit 1
+                - name: Train model
+        run: python train.py
 
       - name: Evaluate model
         run: python evaluate.py
