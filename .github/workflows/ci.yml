@@ -37,6 +37,16 @@ jobs:
       - name: Download Docker image from GHCR
         run: docker pull ghcr.io/sabinio123/lab05-train:latest
 
+      - name: Verify repository secret
+        env:
+          DEMO_SECRET: ${{ secrets.CI_DEMO_SECRET }}
+        run: |
+          if [ -z "$DEMO_SECRET" ]; then
+            echo "Secret is missing"
+            exit 1
+          fi
+          echo "Repository secret is configured correctly"
+
       - name: Check Docker image
         run: |
           docker run --rm ghcr.io/sabinio123/lab05-train:latest python -c "import pandas, sklearn, joblib; print('Docker image OK')"
