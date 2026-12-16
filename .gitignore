@@ -1,0 +1,8 @@
+.env
+.env.train
+__pycache__/
+.pytest_cache/
+.venv/
+*.pyc
+models/*.joblib
+wyniki/*.txt

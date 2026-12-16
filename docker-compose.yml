@@ -1,0 +1,31 @@
+services:
+  train:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lab05-train
+    env_file:
+      - .env.train
+    volumes:
+      - ./data:/app/data:ro
+      - ./models:/app/models
+      - ./wyniki:/app/wyniki
+    mem_limit: 2g
+    cpus: 1.5
+    command: ["python", "scripts/run_pipeline_and_serve.py"]
+    restart: "no"
+
+  visualize:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lab05-visualize
+    depends_on:
+      - train
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./models:/app/models:ro
+      - ./wyniki:/app/wyniki:ro
+    command: ["python", "visualize/check_train.py"]
+    restart: "no"
