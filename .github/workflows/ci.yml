@@ -1,3 +1,4 @@
+
 name: Lab 6 - Continuous Integration
 
 on:
@@ -10,6 +11,9 @@ jobs:
   train-and-test:
     runs-on: ubuntu-latest
 
+    container:
+      image: ghcr.io/sabinio123/lab05-train:latest
+
     env:
       DATA_PATH: data/wine.csv
       TEST_SIZE: "0.2"
@@ -19,23 +23,20 @@ jobs:
       MAX_ITER: "2000"
       MODEL_PATH: models/model.joblib
       RESULTS_PATH: wyniki/wyniki.txt
+      PIP_CACHE_DIR: .cache/pip
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Cache Python dependencies
+        uses: actions/cache@v4
         with:
-          python-version: "3.11"
-          cache: pip
-          cache-dependency-path: requirements.txt
+          path: .cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }}
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Download Docker image from GHCR
-        run: docker pull ghcr.io/sabinio123/lab05-train:latest
+        run: python -m pip install -r requirements.txt
 
       - name: Verify repository secret
         env:
@@ -47,9 +48,8 @@ jobs:
           fi
           echo "Repository secret is configured correctly"
 
-      - name: Check Docker image
-        run: |
-          docker run --rm ghcr.io/sabinio123/lab05-train:latest python -c "import pandas, sklearn, joblib; print('Docker image OK')"
+      - name: Run unit tests
+        run: python -m pytest -v
 
       - name: Train model
         run: python train.py
@@ -70,3 +70,4 @@ jobs:
           path: |
             models/model.joblib
             wyniki/wyniki.txt
+| Set-Content -Encoding utf8 .github/workflows/ci.yml
