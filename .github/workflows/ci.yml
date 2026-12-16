@@ -51,7 +51,7 @@ jobs:
         run: |
           docker run --rm ghcr.io/sabinio123/lab05-train:latest python -c "import pandas, sklearn, joblib; print('Docker image OK')"
 
-                - name: Train model
+      - name: Train model
         run: python train.py
 
       - name: Evaluate model
