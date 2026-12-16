@@ -70,4 +70,3 @@ jobs:
           path: |
             models/model.joblib
             wyniki/wyniki.txt
-| Set-Content -Encoding utf8 .github/workflows/ci.yml
