@@ -1,0 +1,62 @@
+name: Lab 6 - Continuous Integration
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  train-and-test:
+    runs-on: ubuntu-latest
+
+    env:
+      DATA_PATH: data/wine.csv
+      TEST_SIZE: "0.2"
+      RANDOM_SEED: "42"
+      TARGET_COLUMN: target
+      MODEL_TYPE: logistic_regression
+      MAX_ITER: "2000"
+      MODEL_PATH: models/model.joblib
+      RESULTS_PATH: wyniki/wyniki.txt
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Download Docker image from GHCR
+        run: docker pull ghcr.io/sabinio123/lab05-train:latest
+
+      - name: Check Docker image
+        run: |
+          docker run --rm ghcr.io/sabinio123/lab05-train:latest python -c "import pandas, sklearn, joblib; print('Docker image OK')"
+
+      - name: Train model
+        run: python train.py
+
+      - name: Evaluate model
+        run: python evaluate.py
+
+      - name: Verify generated files
+        run: |
+          test -f models/model.joblib
+          test -f wyniki/wyniki.txt
+          cat wyniki/wyniki.txt
+
+      - name: Upload model and results
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab6-model-and-results
+          path: |
+            models/model.joblib
+            wyniki/wyniki.txt
